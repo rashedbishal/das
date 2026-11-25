@@ -50,9 +50,9 @@
 >
     <div class="about-hero-parallax absolute inset-0 -z-20">
         <img
-            src={hero}
+            src={about.hero_image_url ?? hero}
             class="about-hero-image h-full w-full object-cover object-[65%] opacity-35"
-            alt="A modern dental treatment suite"
+            alt={about.hero_image_alt}
             width={1920}
             height={1024}
         />

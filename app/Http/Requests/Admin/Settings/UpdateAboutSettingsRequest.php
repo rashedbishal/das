@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin\Settings;
 
 use App\Models\Setting;
+use App\Services\BannerImageService;
 use App\Support\FieldLimits;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -31,6 +32,10 @@ class UpdateAboutSettingsRequest extends FormRequest
             'principles' => ['required', 'array', 'size:3'],
             'principles.*.title' => ['required', 'string', FieldLimits::max('about.principle_title')],
             'principles.*.text' => ['required', 'string', FieldLimits::max('about.principle_text')],
+            // Raw upload; BannerImageService crops it to the hero's 1920x1024 WebP.
+            'hero_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:20480', 'dimensions:min_width=1200,min_height=640,max_width='.BannerImageService::MAX_SOURCE_DIMENSION.',max_height='.BannerImageService::MAX_SOURCE_DIMENSION],
+            'remove_hero_image' => ['nullable', 'boolean'],
+            'hero_image_alt' => ['required', 'string', FieldLimits::max('about.hero_image_alt')],
         ];
     }
 
@@ -46,6 +51,8 @@ class UpdateAboutSettingsRequest extends FormRequest
             'paragraph_2' => 'paragraph 2',
             'principles.*.title' => 'card title',
             'principles.*.text' => 'card text',
+            'hero_image' => 'hero image',
+            'hero_image_alt' => 'hero image alt text',
         ];
     }
 }

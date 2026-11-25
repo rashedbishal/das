@@ -2,6 +2,8 @@
 
 use App\Models\User;
 use App\Services\SettingsService;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 test('business details are not pre-filled: they stay empty until set in the CMS', function () {
     $this->seed();
@@ -171,6 +173,7 @@ function aboutPayload(array $overrides = []): array
         'heading' => 'New heading.',
         'paragraph_1' => 'First paragraph.',
         'paragraph_2' => 'Second paragraph.',
+        'hero_image_alt' => 'Our showroom',
         'principles' => [
             ['title' => 'One', 'text' => 'Card one.'],
             ['title' => 'Two', 'text' => 'Card two.'],
@@ -218,4 +221,73 @@ test('an admin without settings.manage cannot edit the about page', function () 
     $this->actingAs(adminUser(['settings.view']))
         ->put(route('admin.settings.about.update'), aboutPayload())
         ->assertForbidden();
+});
+
+test('the about hero uses the default image and alt text until an admin changes them', function () {
+    $this->get(route('about'))
+        ->assertInertia(fn ($page) => $page
+            ->where('about.hero_image_url', null)
+            ->where('about.hero_image_alt', 'A modern dental treatment suite'));
+});
+
+test('an admin can upload an about hero image, which is cropped to a 1920x1024 webp', function () {
+    Storage::fake('public');
+    $admin = adminUser(['settings.manage']);
+
+    $this->actingAs($admin)
+        ->put(route('admin.settings.about.update'), aboutPayload([
+            'hero_image' => UploadedFile::fake()->image('hero.jpg', 2400, 1600),
+        ]))
+        ->assertSessionHasNoErrors();
+
+    $path = app(SettingsService::class)->get('about', 'hero_image');
+    $size = getimagesizefromstring((string) Storage::disk('public')->get($path));
+
+    expect($size['mime'])->toBe('image/webp')
+        ->and([$size[0], $size[1]])->toBe([1920, 1024]);
+
+    $this->get(route('about'))
+        ->assertInertia(fn ($page) => $page
+            ->where('about.hero_image_url', Storage::disk('public')->url($path))
+            ->where('about.hero_image_alt', 'Our showroom'));
+});
+
+test('replacing the about hero image deletes the old file and removing it restores the default', function () {
+    Storage::fake('public');
+    $admin = adminUser(['settings.manage']);
+    $settings = app(SettingsService::class);
+
+    $this->actingAs($admin)->put(route('admin.settings.about.update'), aboutPayload([
+        'hero_image' => UploadedFile::fake()->image('first.jpg', 1920, 1024),
+    ]));
+    $first = $settings->get('about', 'hero_image');
+
+    $this->actingAs($admin)->put(route('admin.settings.about.update'), aboutPayload([
+        'hero_image' => UploadedFile::fake()->image('second.jpg', 1920, 1024),
+    ]));
+    $second = $settings->get('about', 'hero_image');
+
+    Storage::disk('public')->assertMissing($first);
+    Storage::disk('public')->assertExists($second);
+
+    // Saving the text alone keeps the image.
+    $this->actingAs($admin)->put(route('admin.settings.about.update'), aboutPayload());
+    expect($settings->get('about', 'hero_image'))->toBe($second);
+
+    $this->actingAs($admin)->put(route('admin.settings.about.update'), aboutPayload(['remove_hero_image' => '1']));
+
+    Storage::disk('public')->assertMissing($second);
+    $this->get(route('about'))
+        ->assertInertia(fn ($page) => $page->where('about.hero_image_url', null));
+});
+
+test('the about hero image must be large enough and the alt text is required', function () {
+    Storage::fake('public');
+
+    $this->actingAs(adminUser(['settings.manage']))
+        ->put(route('admin.settings.about.update'), aboutPayload([
+            'hero_image' => UploadedFile::fake()->image('small.jpg', 800, 400),
+            'hero_image_alt' => '',
+        ]))
+        ->assertSessionHasErrors(['hero_image', 'hero_image_alt']);
 });

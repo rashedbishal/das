@@ -7,7 +7,9 @@
 <script lang="ts">
     import { Form, page } from '@inertiajs/svelte';
     import SettingsController from '@/actions/App/Http/Controllers/Admin/SettingsController';
+    import defaultAboutHero from '@/assets/storefront/dental-suite.jpg';
     import AppHead from '@/components/AppHead.svelte';
+    import ImageFileInput from '@/components/dashboard/ImageFileInput.svelte';
     import InputError from '@/components/InputError.svelte';
     import { Button } from '@/components/ui/button';
     import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -316,6 +318,34 @@
                         <fieldset class="space-y-6" disabled={!canManageSettings} inert={!canManageSettings}>
                             <fieldset class="grid gap-4 rounded-md border p-4">
                                 <legend class="px-1 text-sm font-medium">Hero</legend>
+                                <div class="grid gap-2">
+                                    <Label for="about_hero_image">Background image</Label>
+                                    <p class="text-xs text-muted-foreground">
+                                        JPG, PNG or WebP, at least 1200×640. It is centre-cropped to 1920×1024 and shown faded behind the headline.
+                                        Without an upload, the default photo is used.
+                                    </p>
+                                    <ImageFileInput
+                                        id="about_hero_image"
+                                        name="hero_image"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        maxSizeKb={20480}
+                                        currentImage={about.hero_image_url ?? defaultAboutHero}
+                                        alt={about.hero_image_alt}
+                                        removeName={about.hero_image_url ? 'remove_hero_image' : undefined}
+                                    />
+                                    <InputError message={errors.hero_image} />
+                                </div>
+                                <div class="grid gap-2">
+                                    <Label for="about_hero_image_alt">Image description (alt text)</Label>
+                                    <LimitedInput
+                                        id="about_hero_image_alt"
+                                        name="hero_image_alt"
+                                        required
+                                        limit={fieldLimits.about.hero_image_alt}
+                                        value={about.hero_image_alt}
+                                    />
+                                    <InputError message={errors.hero_image_alt} />
+                                </div>
                                 <p class="text-xs text-muted-foreground">The large animated headline is shown as two lines.</p>
                                 <div class="grid items-start gap-4 sm:grid-cols-2">
                                     <div class="grid gap-2">

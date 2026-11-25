@@ -91,7 +91,8 @@
         "heading": 70,
         "paragraph": 400,
         "principle_title": 40,
-        "principle_text": 140
+        "principle_text": 140,
+        "hero_image_alt": 125
     },
     "stock": {
         "note": 255

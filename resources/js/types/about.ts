@@ -7,4 +7,7 @@ export type AboutPageContent = {
     paragraph_1: string;
     paragraph_2: string;
     principles: { title: string; text: string }[];
+    hero_image_alt: string;
+    /** Null until an admin uploads one; the page then shows its bundled image. */
+    hero_image_url: string | null;
 };

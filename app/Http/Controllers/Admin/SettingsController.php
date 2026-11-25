@@ -11,8 +11,10 @@ use App\Http\Requests\Admin\Settings\UpdateMessengerSettingsRequest;
 use App\Http\Requests\Admin\Settings\UpdateTrackingSettingsRequest;
 use App\Http\Requests\Admin\Settings\UpdateWhatsappSettingsRequest;
 use App\Models\Setting;
+use App\Services\BannerImageService;
 use App\Services\SettingsService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\UploadedFile;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -68,15 +70,31 @@ class SettingsController extends Controller
         return $this->backWithToast('Messenger settings saved.');
     }
 
-    public function updateAbout(UpdateAboutSettingsRequest $request): RedirectResponse
+    public function updateAbout(UpdateAboutSettingsRequest $request, BannerImageService $images): RedirectResponse
     {
         $data = $request->validated();
+        unset($data['hero_image'], $data['remove_hero_image']);
         $data['principles'] = array_map(
             fn (array $principle) => ['title' => $principle['title'], 'text' => $principle['text']],
             array_values($data['principles']),
         );
 
+        // A new upload replaces the hero image; "Remove" goes back to the default.
+        $oldImage = $this->settings->get('about', 'hero_image');
+        $oldImage = is_string($oldImage) ? $oldImage : null;
+        $file = $request->file('hero_image');
+        $newImage = match (true) {
+            $file instanceof UploadedFile => $images->render($file, 'about', 'hero_image'),
+            $request->boolean('remove_hero_image') => null,
+            default => $oldImage,
+        };
+
         $this->persist('about', $data);
+
+        if ($newImage !== $oldImage) {
+            $this->settings->set('about', 'hero_image', $newImage);
+            $images->delete($oldImage);
+        }
 
         return $this->backWithToast('About page saved.');
     }

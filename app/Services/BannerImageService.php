@@ -28,13 +28,15 @@ class BannerImageService
         'desktop' => [1920, 640],
         'tablet' => [1536, 768],
         'mobile' => [1080, 810],
+        // The About page hero (one image for every screen size).
+        'about' => [1920, 1024],
     ];
 
     /**
      * Decodes the upload once and writes one rendition per device. If any rendition
      * fails, the ones already written are deleted before the error is rethrown.
      *
-     * @param  array<int, 'desktop'|'tablet'|'mobile'>  $devices
+     * @param  array<int, 'desktop'|'tablet'|'mobile'|'about'>  $devices
      * @return array<string, string> Stored path keyed by device.
      */
     public function renderAll(UploadedFile $file, array $devices, string $field): array
@@ -70,7 +72,7 @@ class BannerImageService
     }
 
     /**
-     * @param  'desktop'|'tablet'|'mobile'  $device
+     * @param  'desktop'|'tablet'|'mobile'|'about'  $device
      */
     public function render(UploadedFile $file, string $device, string $field): string
     {
@@ -81,7 +83,7 @@ class BannerImageService
      * Renders a new rendition from an already stored image, e.g. to re-cut
      * existing banners after a device size changes. Returns the new path.
      *
-     * @param  'desktop'|'tablet'|'mobile'  $device
+     * @param  'desktop'|'tablet'|'mobile'|'about'  $device
      */
     public function rerender(string $path, string $device): string
     {
@@ -99,7 +101,7 @@ class BannerImageService
     }
 
     /**
-     * @param  'desktop'|'tablet'|'mobile'  $device
+     * @param  'desktop'|'tablet'|'mobile'|'about'  $device
      */
     private function renderFrom(GdImage $source, string $device): string
     {

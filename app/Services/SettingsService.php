@@ -18,6 +18,7 @@ class SettingsService
         'heading' => 'Supporting Bangladesh’s dental lab industry.',
         'paragraph_1' => 'DAS (Dental Accessories Source), registered in 2023 and a member of the Bangladesh Dental Merchant Traders Association (BDMTA), is a leading supplier of dental materials and equipment, as well as after-sales service.',
         'paragraph_2' => 'DAS has supported the development of Bangladesh’s dental lab industry with new, high-quality products and services in the prosthodontic field, especially crowns, bridges and dentures.',
+        'hero_image_alt' => 'A modern dental treatment suite',
         'principles' => [
             [
                 'title' => 'A high-quality supply chain',
@@ -76,9 +77,10 @@ class SettingsService
 
     /**
      * The About page copy. Each field falls back to its default until an admin
-     * saves it, so the page always has complete text.
+     * saves it, so the page always has complete text. `hero_image_url` is null
+     * until an admin uploads a hero image; the page then shows its bundled one.
      *
-     * @return array{headline_line_1: string, headline_line_2: string, intro: string, heading: string, paragraph_1: string, paragraph_2: string, principles: list<array{title: string, text: string}>}
+     * @return array{headline_line_1: string, headline_line_2: string, intro: string, heading: string, paragraph_1: string, paragraph_2: string, hero_image_alt: string, principles: list<array{title: string, text: string}>, hero_image_url: string|null}
      */
     public function aboutPage(): array
     {
@@ -106,6 +108,9 @@ class SettingsService
             }
         }
         $content['principles'] = $principles;
+
+        $heroImage = $saved['hero_image'] ?? null;
+        $content['hero_image_url'] = BannerImageService::url(is_string($heroImage) ? $heroImage : null);
 
         return $content;
     }
