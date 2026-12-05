@@ -160,3 +160,22 @@ test('the homepage api returns the new and sale products', function () {
         ->assertJsonCount(1, 'sale_products')
         ->assertJsonPath('sale_products.0.slug', $sale->slug);
 });
+
+test('product cards carry the whole percent off while on sale, even for guests', function () {
+    $onSale = Product::factory()->published()->create([
+        'is_on_sale' => true, 'regular_price' => 1000, 'sale_price' => 795,
+    ]);
+    $tiny = Product::factory()->published()->create([
+        'is_on_sale' => true, 'regular_price' => 1000, 'sale_price' => 999.5,
+    ]);
+    $notFlagged = Product::factory()->published()->create([
+        'regular_price' => 1000, 'sale_price' => 800,
+    ]);
+
+    $cards = collect($this->getJson(route('api.v1.products.index'))->assertOk()->json('data'))->keyBy('slug');
+
+    expect($cards[$onSale->slug]['discount_percent'])->toBe(20)
+        ->and($cards[$onSale->slug]['sale_price'])->toBeNull()
+        ->and($cards[$tiny->slug]['discount_percent'])->toBeNull()
+        ->and($cards[$notFlagged->slug]['discount_percent'])->toBeNull();
+});

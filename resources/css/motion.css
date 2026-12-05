@@ -293,6 +293,66 @@
 }
 
 /* ---------------------------------------------------------------- *
+ * "New Arrivals | On Sale" (home page offers section).
+ *
+ * Plays once as it scrolls into view (revealOnView): the New panel rises
+ * in, then the Sale panel, the divider fades in between them, each icon
+ * chip pops into place and the product cards follow one after another.
+ * Keyframes with `backwards` fill only, so hover effects work afterwards.
+ * ---------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+    /* Start state, held until the section scrolls into view. */
+    :root[data-motion] .offers[data-reveal='armed'] .offer-panel,
+    :root[data-motion] .offers[data-reveal='armed'] .offers-divider,
+    :root[data-motion] .offers[data-reveal='armed'] .offer-chip,
+    :root[data-motion] .offers[data-reveal='armed'] .product-card {
+        opacity: 0;
+    }
+
+    :root[data-motion] .offers[data-reveal='in'] .offer-panel {
+        animation: sf-rise 0.9s var(--sf-ease-out) backwards;
+    }
+    :root[data-motion] .offers[data-reveal='in'] .offer-panel--sale {
+        animation-delay: 0.15s;
+    }
+    :root[data-motion] .offers[data-reveal='in'] .offers-divider {
+        animation: sf-fade 0.8s var(--sf-ease-out) 0.3s backwards;
+    }
+    :root[data-motion] .offers[data-reveal='in'] .offer-chip {
+        animation: sf-pop-spin 0.8s var(--sf-ease-out) 0.35s backwards;
+    }
+    :root[data-motion]
+        .offers[data-reveal='in']
+        .offer-panel--sale
+        .offer-chip {
+        animation-delay: 0.5s;
+    }
+    :root[data-motion] .offers[data-reveal='in'] .product-card {
+        animation: sf-rise-soft 0.8s var(--sf-ease-out) 0.5s backwards;
+    }
+    :root[data-motion]
+        .offers[data-reveal='in']
+        .offer-cards
+        > .product-card:nth-child(2) {
+        animation-delay: 0.6s;
+    }
+    :root[data-motion]
+        .offers[data-reveal='in']
+        .offer-panel--sale
+        .offer-cards
+        > .product-card:nth-child(1) {
+        animation-delay: 0.65s;
+    }
+    :root[data-motion]
+        .offers[data-reveal='in']
+        .offer-panel--sale
+        .offer-cards
+        > .product-card:nth-child(2) {
+        animation-delay: 0.75s;
+    }
+}
+
+/* ---------------------------------------------------------------- *
  * "A Better Way to Source Dental Equipment" (home page reasons section).
  *
  * A quieter, editorial entrance, different from the sections above. Plays

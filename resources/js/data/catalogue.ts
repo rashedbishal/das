@@ -31,6 +31,8 @@ export type ProductCard = {
     featured: boolean;
     isNew: boolean;
     onSale: boolean;
+    /** Whole percent off while on sale (e.g. 20), or null. */
+    discountPercent: number | null;
 };
 
 export type ProductMedia = {
@@ -143,6 +145,7 @@ export type RawProductCard = {
     is_featured: boolean;
     is_new: boolean;
     is_on_sale: boolean;
+    discount_percent?: number | null;
 };
 
 export type RawProductDetail = RawProductCard & {
@@ -206,6 +209,7 @@ export function mapProductCard(raw: RawProductCard): ProductCard {
         featured: raw.is_featured,
         isNew: raw.is_new,
         onSale: raw.is_on_sale,
+        discountPercent: raw.discount_percent ?? null,
     };
 }
 

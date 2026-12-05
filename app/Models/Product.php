@@ -222,6 +222,18 @@ class Product extends Model
             && (float) $this->sale_price < (float) $this->regular_price;
     }
 
+    /** Whole percent off the regular price while on sale (rounded down), or null. */
+    public function discountPercent(): ?int
+    {
+        if (! $this->isOnSale()) {
+            return null;
+        }
+
+        $percent = (int) floor((1 - (float) $this->sale_price / (float) $this->regular_price) * 100);
+
+        return $percent > 0 ? $percent : null;
+    }
+
     /**
      * @param  Builder<Product>  $query
      * @return Builder<Product>

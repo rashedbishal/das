@@ -1027,6 +1027,239 @@
 }
 
 /* ---------------------------------------------------------------- *
+ * Home page "New Arrivals | On Sale" (.offers in Home.svelte).
+ *
+ * Two tinted panels told apart by colour: New in navy (--primary), Sale in
+ * red (--destructive). Each panel sets --offer and everything inside (top
+ * edge, glow, icon chip, "View all" pill, card hover, empty state) follows
+ * it. A divider with a navy/red badge sits between them: vertical side by
+ * side, horizontal when the panels stack.
+ * ---------------------------------------------------------------- */
+.offers-grid {
+    display: grid;
+    gap: 20px;
+}
+.offer-panel {
+    --offer: var(--primary);
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    overflow: hidden;
+    padding: 22px 14px 16px;
+    border: 1px solid color-mix(in oklab, var(--offer) 18%, var(--card));
+    border-top: 4px solid var(--offer);
+    border-radius: 20px;
+    background: color-mix(in oklab, var(--offer) 9%, var(--card));
+}
+.offer-panel--sale {
+    --offer: var(--destructive);
+    background: color-mix(in oklab, var(--offer) 8%, var(--card));
+}
+/* A soft glow of the panel's colour in the top-right corner. */
+.offer-panel::before {
+    content: '';
+    position: absolute;
+    top: -120px;
+    right: -120px;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        color-mix(in oklab, var(--offer) 22%, transparent),
+        transparent 70%
+    );
+    z-index: -1;
+    pointer-events: none;
+}
+.offer-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+.offer-chip {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--offer);
+    color: var(--primary-foreground);
+    box-shadow: 0 8px 20px color-mix(in oklab, var(--offer) 30%, transparent);
+}
+.offer-eyebrow {
+    margin-bottom: 4px;
+    color: var(--offer);
+}
+.offer-title {
+    font-size: 26px;
+    line-height: 1.2;
+}
+.offer-subtitle {
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--muted-foreground);
+}
+.offer-pill {
+    display: inline-flex;
+    align-self: center;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--offer);
+    color: var(--primary-foreground);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 6px 16px color-mix(in oklab, var(--offer) 25%, transparent);
+    transition:
+        background-color 0.2s,
+        transform 0.2s;
+}
+.offer-pill:hover {
+    background: color-mix(in oklab, var(--offer) 85%, #000);
+    transform: translateY(-1px);
+}
+.offer-pill svg {
+    transition: transform 0.35s var(--sf-ease-out, ease-out);
+}
+.offer-pill:hover svg {
+    transform: translate(2px, -2px);
+}
+.offer-panel .product-card:hover {
+    border-color: color-mix(in oklab, var(--offer) 45%, var(--card-border));
+    box-shadow: 0 12px 30px color-mix(in oklab, var(--offer) 14%, transparent);
+}
+.offer-panel .product-card:hover .product-title {
+    color: var(--offer);
+}
+.offer-empty {
+    padding: 52px 20px;
+    border: 1.5px dashed color-mix(in oklab, var(--offer) 30%, transparent);
+    border-radius: 14px;
+    background: color-mix(in oklab, var(--card) 60%, transparent);
+    color: var(--muted-foreground);
+    font-size: 12px;
+    text-align: center;
+}
+.offer-empty svg {
+    color: color-mix(in oklab, var(--offer) 45%, transparent);
+}
+/* Divider: a navy-to-red hairline with a split navy/red badge in the middle. */
+.offers-divider {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+}
+.offers-divider::before {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 1px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--primary) 30%,
+        var(--destructive) 70%,
+        transparent
+    );
+    opacity: 0.35;
+}
+.offers-divider-badge {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    border: 3px solid var(--card);
+    border-radius: 50%;
+    background: linear-gradient(
+        135deg,
+        var(--primary) 50%,
+        var(--destructive) 50%
+    );
+    box-shadow: 0 4px 12px rgba(31, 36, 56, 0.18);
+}
+/* Sale badge on cards in the On Sale panel (ProductCard showDiscount). */
+.product-discount {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--destructive);
+    color: var(--primary-foreground);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    box-shadow: 0 4px 10px rgba(215, 38, 47, 0.3);
+}
+@media (min-width: 768px) {
+    .offer-panel {
+        padding: 30px 28px 28px;
+    }
+    .offer-head {
+        gap: 16px;
+        margin-bottom: 26px;
+    }
+    .offer-chip {
+        width: 52px;
+        height: 52px;
+    }
+    .offer-title {
+        font-size: 32px;
+    }
+    .offer-subtitle {
+        font-size: 15px;
+    }
+    .offer-pill {
+        padding: 10px 20px;
+        font-size: 13px;
+    }
+    .offer-empty {
+        font-size: 15px;
+    }
+    .product-discount {
+        font-size: 12px;
+    }
+}
+@media (min-width: 1024px) {
+    .offers-grid {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        gap: 24px;
+    }
+    .offers-divider {
+        width: 34px;
+        height: auto;
+    }
+    .offers-divider::before {
+        inset: 0 auto 0 50%;
+        width: 1px;
+        height: auto;
+        background: linear-gradient(
+            180deg,
+            transparent,
+            var(--primary) 30%,
+            var(--destructive) 70%,
+            transparent
+        );
+    }
+}
+/* Side by side but narrow: keep each title on one line so the rows align. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+    .offer-title {
+        font-size: 26px;
+    }
+}
+
+/* ---------------------------------------------------------------- *
  * Larger, heavier text on tablet and desktop (768px and up).
  *
  * Public storefront pages only (.storefront-site, set by StorefrontLayout):

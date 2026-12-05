@@ -15,7 +15,14 @@
      * links"), and "Call for Price" sits above it as its own link, so there is
      * never a link inside a link.
      */
-    let { product: p }: { product: ProductCardType } = $props();
+    let {
+        product: p,
+        showDiscount = false,
+    }: {
+        product: ProductCardType;
+        /** Show a "−20%" badge on the photo while the product is on sale. */
+        showDiscount?: boolean;
+    } = $props();
 
     const href = $derived(show.url(p.slug));
     // Clicking through to the product morphs this photo into the product page
@@ -69,6 +76,9 @@
                     </span>
                 {/each}
             </div>
+        {/if}
+        {#if showDiscount && p.discountPercent}
+            <span class="product-discount">−{p.discountPercent}%</span>
         {/if}
     </div>
     <div class="product-body">

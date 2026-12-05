@@ -6,6 +6,8 @@
     import Layers3 from '@lucide/svelte/icons/layers';
     import MessagesSquare from '@lucide/svelte/icons/messages-square';
     import ScanLine from '@lucide/svelte/icons/scan-line';
+    import Sparkles from '@lucide/svelte/icons/sparkles';
+    import Tag from '@lucide/svelte/icons/tag';
     import { buttonClass } from '@/components/storefront/button';
     import CategoryTiles from '@/components/storefront/CategoryTiles.svelte';
     import ContactBanner from '@/components/storefront/ContactBanner.svelte';
@@ -57,16 +59,20 @@
     const offerHalves = $derived([
         {
             key: 'new',
+            icon: Sparkles,
             eyebrow: 'Just in',
             title: 'New Arrivals',
+            subtitle: 'The latest additions to our range.',
             empty: 'New products coming soon.',
             href: catalogue.url({ query: { new: '1' } }),
             items: rawNew.map(mapProductCard),
         },
         {
             key: 'sale',
+            icon: Tag,
             eyebrow: 'Limited offers',
             title: 'On Sale',
+            subtitle: 'Special pricing on selected equipment.',
             empty: 'No offers right now — check back soon.',
             href: catalogue.url({ query: { sale: '1' } }),
             items: rawSale.map(mapProductCard),
@@ -155,36 +161,50 @@
     </div>
 </section>
 
-<section class="container-wide section-space">
-    <div class="grid gap-12 lg:grid-cols-2 lg:gap-10">
-        {#each offerHalves as half (half.key)}
-            <div class="min-w-0">
-                <SectionHeading
-                    eyebrow={half.eyebrow}
-                    title={half.title}
-                    href={half.items.length > 0 ? half.href : undefined}
-                    label="View all"
-                />
-                {#if half.items.length > 0}
-                    <div class="sf-stagger grid grid-cols-2 gap-4 lg:gap-6">
-                        {#each half.items as p (p.id)}
-                            <ProductCard product={p} />
-                        {/each}
-                    </div>
-                    <Link
-                        href={half.href}
-                        class="mt-7 flex items-center justify-center gap-2 text-xs text-primary sm:hidden"
-                    >
-                        View all
-                        <ArrowUpRight class="size-4" />
-                    </Link>
-                {:else}
-                    <div class="empty-state">
-                        <p class="text-xs text-muted-foreground">{half.empty}</p>
-                    </div>
-                {/if}
+{#snippet offerPanel(half: (typeof offerHalves)[number])}
+    <div class="offer-panel offer-panel--{half.key}">
+        <div class="offer-head">
+            <span class="offer-chip" aria-hidden="true">
+                <half.icon class="size-5" strokeWidth={1.8} />
+            </span>
+            <div class="min-w-0 flex-1">
+                <p class="eyebrow offer-eyebrow">{half.eyebrow}</p>
+                <h2 class="offer-title">{half.title}</h2>
+                <p class="offer-subtitle">{half.subtitle}</p>
             </div>
-        {/each}
+            {#if half.items.length > 0}
+                <Link href={half.href} class="offer-pill">
+                    View all
+                    <ArrowUpRight class="size-3.5" />
+                </Link>
+            {/if}
+        </div>
+        {#if half.items.length > 0}
+            <div class="offer-cards grid grid-cols-2 gap-3 sm:gap-4 lg:gap-5">
+                {#each half.items as p (p.id)}
+                    <ProductCard product={p} showDiscount={half.key === 'sale'} />
+                {/each}
+            </div>
+        {:else}
+            <div class="offer-empty">
+                <half.icon class="mx-auto mb-3 size-7" strokeWidth={1.4} />
+                <p>{half.empty}</p>
+            </div>
+        {/if}
+    </div>
+{/snippet}
+
+<!-- New Arrivals | On Sale: two coloured panels with a divider between. -->
+<section
+    class="offers sf-own-motion container-wide section-space"
+    {@attach revealOnView}
+>
+    <div class="offers-grid">
+        {@render offerPanel(offerHalves[0])}
+        <div class="offers-divider" aria-hidden="true">
+            <span class="offers-divider-badge"></span>
+        </div>
+        {@render offerPanel(offerHalves[1])}
     </div>
 </section>
 

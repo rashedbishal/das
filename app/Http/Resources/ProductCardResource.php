@@ -44,6 +44,8 @@ class ProductCardResource extends JsonResource
             'is_new' => $this->is_new,
             // Only while the sale price is still below the regular price.
             'is_on_sale' => $this->isOnSale(),
+            // A percentage only, so it is shown to guests too without revealing the price.
+            'discount_percent' => $this->discountPercent(),
         ];
     }
 }
