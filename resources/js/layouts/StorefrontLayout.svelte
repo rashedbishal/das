@@ -82,7 +82,8 @@
     {@html organization}
 </svelte:head>
 
-<div class="storefront">
+<!-- storefront-site: public pages only (larger desktop text, storefront.css). -->
+<div class="storefront storefront-site">
     <a
         href="#main-content"
         class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-background focus:p-3"

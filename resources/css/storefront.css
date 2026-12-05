@@ -1025,3 +1025,145 @@
         scroll-behavior: auto !important;
     }
 }
+
+/* ---------------------------------------------------------------- *
+ * Larger, heavier text on tablet and desktop (768px and up).
+ *
+ * Public storefront pages only (.storefront-site, set by StorefrontLayout):
+ * the sign-in/register pages and the login modal keep the original sizes,
+ * and phones are unchanged. Unlayered, so these beat the Tailwind size and
+ * weight utilities used in the components. To tune a size, change it here.
+ * ---------------------------------------------------------------- */
+@media (min-width: 768px) {
+    .storefront-site {
+        font-size: 16px;
+        font-weight: 500;
+    }
+    .storefront-site .login-modal {
+        font-size: 14px;
+        font-weight: 400;
+    }
+    .storefront-site :is(h1, h2, h3):not(.login-modal *) {
+        font-weight: 700;
+    }
+
+    /* Small fixed sizes (badges, brand names, labels, links). */
+    .storefront-site .text-\[8px\]:not(.login-modal *) {
+        font-size: 11px;
+    }
+    .storefront-site .text-\[9px\]:not(.login-modal *) {
+        font-size: 12px;
+    }
+    .storefront-site .text-\[10px\]:not(.login-modal *),
+    .storefront-site .sm\:text-\[10px\]:not(.login-modal *) {
+        font-size: 13px;
+    }
+    .storefront-site .text-\[11px\]:not(.login-modal *) {
+        font-size: 14px;
+    }
+
+    /* Tailwind's named sizes. */
+    .storefront-site .text-xs:not(.login-modal *) {
+        font-size: 15px;
+    }
+    .storefront-site .text-sm:not(.login-modal *) {
+        font-size: 16px;
+    }
+    .storefront-site .text-base:not(.login-modal *) {
+        font-size: 17px;
+    }
+    .storefront-site .text-lg:not(.login-modal *) {
+        font-size: 20px;
+    }
+    .storefront-site .text-xl:not(.login-modal *) {
+        font-size: 22px;
+    }
+    .storefront-site .text-2xl:not(.login-modal *) {
+        font-size: 26px;
+    }
+
+    /* Large fixed sizes (about +10%). */
+    .storefront-site .text-\[27px\] {
+        font-size: 30px;
+    }
+    .storefront-site .text-\[31px\] {
+        font-size: 34px;
+    }
+    .storefront-site .md\:text-\[60px\] {
+        font-size: 66px;
+    }
+
+    /* Storefront components. */
+    .storefront-site .eyebrow {
+        font-size: 13px;
+    }
+    .storefront-site .section-heading {
+        font-size: 36px;
+    }
+    .storefront-site .page-heading {
+        font-size: 46px;
+    }
+    .storefront-site .hero-banner-subtitle {
+        font-size: 16px;
+    }
+    .storefront-site .product-title {
+        font-size: 18px;
+        min-height: 54px;
+    }
+    .storefront-site .product-spec {
+        font-size: 14px;
+    }
+    .storefront-site .product-price {
+        font-size: 20px;
+    }
+    .storefront-site .category-card-body h3 {
+        font-size: 15px;
+    }
+    .storefront-site .category-card-body small {
+        font-size: 14px;
+    }
+    .storefront-site .brand-word {
+        font-size: 24px;
+    }
+    .storefront-site .breadcrumb {
+        font-size: 14px;
+    }
+    .storefront-site .field {
+        font-size: 15px;
+    }
+    .storefront-site .field.field-sm {
+        font-size: 14px;
+    }
+    .storefront-site .form-label,
+    .storefront-site .filter-title {
+        font-size: 15px;
+    }
+    .storefront-site .spec-row {
+        font-size: 16px;
+    }
+    .storefront-site .footer-links {
+        font-size: 15px;
+    }
+    .storefront-site .footer-heading {
+        font-size: 13px;
+    }
+}
+@media (min-width: 1024px) {
+    .storefront-site .lg\:text-\[10px\]:not(.login-modal *) {
+        font-size: 13px;
+    }
+    .storefront-site .lg\:text-\[11px\]:not(.login-modal *) {
+        font-size: 14px;
+    }
+    .storefront-site .lg\:text-\[31px\] {
+        font-size: 34px;
+    }
+    .storefront-site .lg\:text-\[38px\] {
+        font-size: 42px;
+    }
+}
+@media (min-width: 1101px) {
+    .storefront-site .brand-word {
+        font-size: 29px;
+    }
+}
