@@ -343,12 +343,13 @@
     </label>
 </fieldset>
 
+<!-- Each hidden "0" is sent when its box is unticked, so the flag can be cleared. -->
+<input type="hidden" name="is_featured" value="0" />
 <label class="flex items-center gap-2 text-sm">
     <input type="checkbox" name="is_featured" value="1" checked={product?.is_featured ?? false} />
     Featured product
 </label>
 
-<!-- The hidden "0" is sent when the box is unticked, so the flag can be cleared. -->
 <div class="grid gap-1">
     <input type="hidden" name="is_new" value="0" />
     <label class="flex items-center gap-2 text-sm">

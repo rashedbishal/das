@@ -810,3 +810,21 @@ test('the admin product listing includes options and related product ids for the
             ->where('products.data', fn ($rows) => collect($rows)->firstWhere('id', $product->id)['variants'][0]['name'] === 'SS Pins'
                 && collect($rows)->firstWhere('id', $product->id)['related_products'][0]['id'] === $related->id));
 });
+
+test('an admin can unfeature a product through the edit form', function () {
+    $admin = adminUser(['products.update']);
+    $product = Product::factory()->create(['is_featured' => true]);
+
+    // An unticked box sends only the form's hidden "0".
+    $this->actingAs($admin)->put(route('admin.products.update', $product), [
+        'name' => $product->name,
+        'sku' => $product->sku,
+        'stock_quantity' => $product->stock_quantity,
+        'stock_status' => $product->stock_status,
+        'status' => $product->status,
+        'category_id' => $product->category_id,
+        'is_featured' => '0',
+    ])->assertSessionHasNoErrors();
+
+    expect($product->fresh()->is_featured)->toBeFalse();
+});
