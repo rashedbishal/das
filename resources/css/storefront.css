@@ -1030,9 +1030,8 @@
  * Home page "New Arrivals | On Sale" (.offers in Home.svelte).
  *
  * Two tinted panels told apart by colour: New in navy (--primary), Sale in
- * red (--destructive). Each panel sets --offer and everything inside (top
- * edge, glow, icon chip, "View all" pill, card hover, empty state) follows
- * it. A divider with a navy/red badge sits between them: vertical side by
+ * red (--destructive). Each panel sets --offer and everything inside (tint,
+ * glow, icon chip, "View all" pill, card hover, empty state) follows it. A divider with a navy/red badge sits between them: vertical side by
  * side, horizontal when the panels stack.
  * ---------------------------------------------------------------- */
 .offers-grid {
@@ -1047,9 +1046,9 @@
     overflow: hidden;
     padding: 22px 14px 16px;
     border: 1px solid color-mix(in oklab, var(--offer) 18%, var(--card));
-    border-top: 4px solid var(--offer);
     border-radius: 20px;
     background: color-mix(in oklab, var(--offer) 9%, var(--card));
+    box-shadow: var(--card-shadow);
 }
 .offer-panel--sale {
     --offer: var(--destructive);
