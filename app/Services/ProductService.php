@@ -215,6 +215,14 @@ class ProductService
         if (! empty($filters['featured'])) {
             $query->featured();
         }
+
+        if (! empty($filters['new'])) {
+            $query->newArrivals();
+        }
+
+        if (! empty($filters['on_sale'])) {
+            $query->onSale();
+        }
     }
 
     /**

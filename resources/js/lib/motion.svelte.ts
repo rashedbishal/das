@@ -96,7 +96,7 @@ const REVEAL_SELECTOR =
 
 /**
  * Sections with their own choreographed entrance (revealOnView + motion.css,
- * e.g. the home page's editorial banner): the site-wide reveal leaves
+ * e.g. the home page's reasons section): the site-wide reveal leaves
  * everything inside them alone, so nothing animates twice.
  */
 const OWN_MOTION = '.sf-own-motion';

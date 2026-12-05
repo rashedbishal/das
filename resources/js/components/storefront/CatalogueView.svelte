@@ -39,6 +39,12 @@
 
     const stockStatuses = ['in_stock', 'out_of_stock', 'backorder'];
 
+    /** On/off filters set by product flags (?new=1, ?sale=1). */
+    const flagFilters: { key: 'new' | 'sale'; label: string }[] = [
+        { key: 'new', label: 'New arrivals' },
+        { key: 'sale', label: 'On sale' },
+    ];
+
     let {
         urlFor,
         fixedCategory,
@@ -333,6 +339,12 @@
             return stockLabel(String(value));
         }
 
+        const flag = flagFilters.find((f) => f.key === key);
+
+        if (flag) {
+            return flag.label;
+        }
+
         if (key === 'minPrice') {
             return `From ${Number(value).toLocaleString('en-US')}`;
         }
@@ -389,6 +401,28 @@
                 </div>
             </fieldset>
         {/each}
+        <fieldset class="border-b py-6">
+            <legend class="filter-title float-left w-full">Offers</legend>
+            <div class="clear-both space-y-3">
+                {#each flagFilters as f (f.key)}
+                    <label
+                        class="flex cursor-pointer items-start gap-2.5 text-[11px] leading-5"
+                    >
+                        <input
+                            type="checkbox"
+                            class="mt-0.5 size-3.5 accent-primary"
+                            checked={filters[f.key] === '1'}
+                            onchange={(event) =>
+                                update(
+                                    f.key,
+                                    event.currentTarget.checked ? '1' : undefined,
+                                )}
+                        />
+                        <span>{f.label}</span>
+                    </label>
+                {/each}
+            </div>
+        </fieldset>
         {#if canUsePrice}
         <fieldset class="border-b py-6">
             <legend class="filter-title float-left w-full">Price</legend>

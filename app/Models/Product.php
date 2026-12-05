@@ -28,6 +28,8 @@ use Illuminate\Support\Carbon;
  * @property array<int, string>|null $highlights
  * @property string $status
  * @property bool $is_featured
+ * @property bool $is_new
+ * @property bool $is_on_sale
  * @property bool $show_price
  * @property bool $show_stock
  * @property string|null $regular_price
@@ -49,7 +51,7 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'name', 'slug', 'sku', 'model_number', 'brand_id', 'category_id', 'subcategory_id',
     'short_description', 'full_description',
-    'highlights', 'status', 'is_featured', 'show_price', 'show_stock', 'regular_price', 'sale_price', 'currency',
+    'highlights', 'status', 'is_featured', 'is_new', 'is_on_sale', 'show_price', 'show_stock', 'regular_price', 'sale_price', 'currency',
     'stock_quantity', 'stock_status', 'seo_title', 'seo_description', 'seo_keywords',
     'canonical_url', 'created_by', 'updated_by', 'published_at',
 ])]
@@ -66,6 +68,8 @@ class Product extends Model
         return [
             'highlights' => 'array',
             'is_featured' => 'boolean',
+            'is_new' => 'boolean',
+            'is_on_sale' => 'boolean',
             'show_price' => 'boolean',
             'show_stock' => 'boolean',
             'regular_price' => 'decimal:2',
@@ -209,6 +213,15 @@ class Product extends Model
             : $this->regular_price;
     }
 
+    /** Flagged "On sale" and still priced below the regular price (see scopeOnSale). */
+    public function isOnSale(): bool
+    {
+        return $this->is_on_sale
+            && $this->sale_price !== null
+            && $this->regular_price !== null
+            && (float) $this->sale_price < (float) $this->regular_price;
+    }
+
     /**
      * @param  Builder<Product>  $query
      * @return Builder<Product>
@@ -225,5 +238,30 @@ class Product extends Model
     public function scopeFeatured(Builder $query): Builder
     {
         return $query->where('is_featured', true);
+    }
+
+    /**
+     * @param  Builder<Product>  $query
+     * @return Builder<Product>
+     */
+    public function scopeNewArrivals(Builder $query): Builder
+    {
+        return $query->where('is_new', true);
+    }
+
+    /**
+     * Flagged "On sale" and still priced below the regular price: the form
+     * enforces this on save, and the query re-checks it in case prices change
+     * another way (e.g. an import).
+     *
+     * @param  Builder<Product>  $query
+     * @return Builder<Product>
+     */
+    public function scopeOnSale(Builder $query): Builder
+    {
+        return $query->where('is_on_sale', true)
+            ->whereNotNull('sale_price')
+            ->whereNotNull('regular_price')
+            ->whereColumn('sale_price', '<', 'regular_price');
     }
 }

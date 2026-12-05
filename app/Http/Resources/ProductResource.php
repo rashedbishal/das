@@ -30,6 +30,8 @@ class ProductResource extends JsonResource
             'model_number' => $this->model_number,
             'status' => $this->status,
             'is_featured' => $this->is_featured,
+            'is_new' => $this->is_new,
+            'is_on_sale' => $this->is_on_sale,
             'show_price' => $priceVisible,
             'price_login_required' => $this->show_price && $request->user()?->canSeePrices() !== true,
             'show_stock' => $this->show_stock,

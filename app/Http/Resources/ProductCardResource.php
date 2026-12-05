@@ -41,6 +41,9 @@ class ProductCardResource extends JsonResource
             'stock_status' => $this->show_stock ? $this->stock_status : null,
             'stock_quantity' => $this->show_stock ? $this->stock_quantity : null,
             'is_featured' => $this->is_featured,
+            'is_new' => $this->is_new,
+            // Only while the sale price is still below the regular price.
+            'is_on_sale' => $this->isOnSale(),
         ];
     }
 }

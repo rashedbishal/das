@@ -30,6 +30,8 @@
         full_description: string | null;
         status: string;
         is_featured: boolean;
+        is_new: boolean;
+        is_on_sale: boolean;
         show_price: boolean;
         show_stock: boolean;
         regular_price: string | null;
@@ -345,6 +347,29 @@
     <input type="checkbox" name="is_featured" value="1" checked={product?.is_featured ?? false} />
     Featured product
 </label>
+
+<!-- The hidden "0" is sent when the box is unticked, so the flag can be cleared. -->
+<div class="grid gap-1">
+    <input type="hidden" name="is_new" value="0" />
+    <label class="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="is_new" value="1" checked={product?.is_new ?? false} />
+        New product
+    </label>
+    <p class="text-xs text-muted-foreground">Shown under “New Arrivals” on the homepage.</p>
+    <InputError message={errors.is_new} />
+</div>
+
+<div class="grid gap-1">
+    <input type="hidden" name="is_on_sale" value="0" />
+    <label class="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="is_on_sale" value="1" checked={product?.is_on_sale ?? false} />
+        On sale
+    </label>
+    <p class="text-xs text-muted-foreground">
+        Shown under “On Sale” on the homepage. Needs a sale price lower than the regular price.
+    </p>
+    <InputError message={errors.is_on_sale} />
+</div>
 
 <div class="grid items-start gap-4 sm:grid-cols-2">
     <div class="grid gap-2">

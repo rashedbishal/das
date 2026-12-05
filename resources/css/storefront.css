@@ -737,44 +737,6 @@
     font-weight: 500;
     letter-spacing: 0;
 }
-.editorial-banner {
-    position: relative;
-    isolation: isolate;
-    background: var(--deep);
-    color: var(--on-deep);
-    min-height: 365px;
-    overflow: hidden;
-}
-.editorial-banner img {
-    position: absolute;
-    inset: 0 0 0 auto;
-    width: 62%;
-    height: 100%;
-    object-fit: cover;
-    z-index: -2;
-}
-.editorial-banner::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-        90deg,
-        var(--deep) 34%,
-        color-mix(in oklab, var(--deep) 88%, transparent) 48%,
-        transparent 90%
-    );
-    z-index: -1;
-}
-.editorial-banner h2 {
-    font-size: 39px;
-    line-height: 1.25;
-    max-width: 400px;
-}
-.editorial-banner p {
-    max-width: 365px;
-    line-height: 1.8;
-    opacity: 0.76;
-}
 .footer {
     background: #f5f3ef;
     color: #1f2438;
@@ -1044,24 +1006,6 @@
     }
     .product-photo {
         aspect-ratio: 1.35;
-    }
-    .editorial-banner {
-        min-height: 420px;
-    }
-    .editorial-banner img {
-        width: 100%;
-        opacity: 0.4;
-    }
-    .editorial-banner::after {
-        background: linear-gradient(
-            90deg,
-            var(--deep),
-            color-mix(in oklab, var(--deep) 40%, transparent)
-        );
-    }
-    .editorial-banner h2 {
-        font-size: 32px;
-        max-width: 285px;
     }
     .brand-word {
         font-size: 18px;

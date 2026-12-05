@@ -34,10 +34,13 @@ class StoreProductRequest extends FormRequest
             'full_description' => ['nullable', 'string', FieldLimits::max('product.full_description')],
             'status' => ['required', Rule::in(['draft', 'published', 'archived'])],
             'is_featured' => ['boolean'],
+            'is_new' => ['boolean'],
+            'is_on_sale' => ['boolean'],
             'show_price' => ['sometimes', 'boolean'],
             'show_stock' => ['sometimes', 'boolean'],
-            'regular_price' => ['nullable', 'numeric', 'min:0', 'max:'.FieldLimits::get('number.price')],
-            'sale_price' => ['nullable', 'numeric', 'min:0', 'max:'.FieldLimits::get('number.price'), 'lt:regular_price'],
+            // "On sale" needs a sale price below the regular price (lt:regular_price).
+            'regular_price' => ['nullable', 'required_if_accepted:is_on_sale', 'numeric', 'min:0', 'max:'.FieldLimits::get('number.price')],
+            'sale_price' => ['nullable', 'required_if_accepted:is_on_sale', 'numeric', 'min:0', 'max:'.FieldLimits::get('number.price'), 'lt:regular_price'],
             'currency' => ['nullable', 'string', 'size:3'],
             'stock_quantity' => ['sometimes', 'integer', 'min:0', 'max:'.FieldLimits::get('number.stock_quantity')],
             'stock_status' => ['required', Rule::in(['in_stock', 'out_of_stock', 'backorder', 'on_order'])],
@@ -101,6 +104,8 @@ class StoreProductRequest extends FormRequest
     {
         return [
             'sku.unique' => 'This SKU is already used by another product. If you deleted that product, restore it or delete it permanently from the trash.',
+            'regular_price.required_if_accepted' => 'Set a regular price to show this product as on sale.',
+            'sale_price.required_if_accepted' => 'Set a sale price lower than the regular price to show this product as on sale.',
             'images.*.mimes' => ':Attribute must be WebP, JPG or PNG.',
             'images.*.image' => ':Attribute must be WebP, JPG or PNG.',
             'images.*.max' => ':Attribute must be '.(ProductMediaService::MAX_IMAGE_UPLOAD_SIZE_KB / 1024).' MB or smaller.',

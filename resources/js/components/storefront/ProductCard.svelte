@@ -28,6 +28,12 @@
     // Shown in the login modal when a guest clicks this card.
     const promptProduct = $derived({ name: p.name, image: p.image });
     const priceLabel = $derived(formatPrice(p));
+    // Stacked top-left on the photo, in this order.
+    const badges = $derived(
+        [p.onSale && 'SALE', p.isNew && 'NEW', p.featured && 'FEATURED'].filter(
+            (badge): badge is string => Boolean(badge),
+        ),
+    );
     // "Call for Price" only makes sense when the card isn't already showing a price.
     const showsPrice = $derived(p.showPrice && (p.salePrice ?? p.regularPrice) !== null);
     // ...and not when signing in would reveal the price: that card already says
@@ -53,12 +59,16 @@
     >
         <!-- The title link names the card, so the photo itself is decorative. -->
         <img src={p.image} alt="" loading="lazy" width={384} height={512} />
-        {#if p.featured}
-            <span
-                class="absolute top-3 left-3 bg-background/95 px-2 py-1 text-[8px] font-semibold tracking-[1px] text-primary"
-            >
-                FEATURED
-            </span>
+        {#if badges.length > 0}
+            <div class="absolute top-3 left-3 flex flex-col items-start gap-1">
+                {#each badges as badge (badge)}
+                    <span
+                        class="bg-background/95 px-2 py-1 text-[8px] font-semibold tracking-[1px] text-primary"
+                    >
+                        {badge}
+                    </span>
+                {/each}
+            </div>
         {/if}
     </div>
     <div class="product-body">

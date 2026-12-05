@@ -29,6 +29,8 @@ export type ProductCard = {
     stockStatus: string | null;
     stockQuantity: number | null;
     featured: boolean;
+    isNew: boolean;
+    onSale: boolean;
 };
 
 export type ProductMedia = {
@@ -114,6 +116,10 @@ export type CatalogueFilters = {
     subcategory?: string | undefined;
     brand?: string | undefined;
     stockStatus?: string | undefined;
+    /** '1' shows only products marked "New" (?new=1). */
+    new?: string | undefined;
+    /** '1' shows only products marked "On sale" (?sale=1). */
+    sale?: string | undefined;
     minPrice?: number | undefined;
     maxPrice?: number | undefined;
     sort?: string | undefined;
@@ -135,6 +141,8 @@ export type RawProductCard = {
     price_login_required?: boolean;
     show_stock: boolean;
     is_featured: boolean;
+    is_new: boolean;
+    is_on_sale: boolean;
 };
 
 export type RawProductDetail = RawProductCard & {
@@ -196,6 +204,8 @@ export function mapProductCard(raw: RawProductCard): ProductCard {
         stockStatus: raw.stock_status,
         stockQuantity: raw.stock_quantity,
         featured: raw.is_featured,
+        isNew: raw.is_new,
+        onSale: raw.is_on_sale,
     };
 }
 
@@ -362,6 +372,8 @@ export async function fetchProducts(
                 subcategory: filters.subcategory,
                 brand: filters.brand,
                 stock_status: filters.stockStatus,
+                new: filters.new,
+                on_sale: filters.sale,
                 min_price: filters.minPrice,
                 max_price: filters.maxPrice,
                 sort: sortMap[filters.sort ?? 'featured'] ?? 'newest',
@@ -509,6 +521,8 @@ export function parseFilters(url: string): CatalogueFilters {
         subcategory: text('subcategory'),
         brand: text('brand'),
         stockStatus: text('stockStatus'),
+        new: search.get('new') === '1' ? '1' : undefined,
+        sale: search.get('sale') === '1' ? '1' : undefined,
         minPrice: minPrice > 0 ? minPrice : undefined,
         maxPrice: maxPrice > 0 ? maxPrice : undefined,
         sort: text('sort'),

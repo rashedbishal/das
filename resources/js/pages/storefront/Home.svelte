@@ -5,9 +5,7 @@
     import Headphones from '@lucide/svelte/icons/headphones';
     import Layers3 from '@lucide/svelte/icons/layers';
     import MessagesSquare from '@lucide/svelte/icons/messages-square';
-    import Plus from '@lucide/svelte/icons/plus';
     import ScanLine from '@lucide/svelte/icons/scan-line';
-    import hero from '@/assets/storefront/dental-suite.jpg';
     import { buttonClass } from '@/components/storefront/button';
     import CategoryTiles from '@/components/storefront/CategoryTiles.svelte';
     import ContactBanner from '@/components/storefront/ContactBanner.svelte';
@@ -15,6 +13,7 @@
         type Banner,
     } from '@/components/storefront/HeroBanners.svelte';
     import PageMeta from '@/components/storefront/PageMeta.svelte';
+    import ProductCard from '@/components/storefront/ProductCard.svelte';
     import ProductGrid from '@/components/storefront/ProductGrid.svelte';
     import SectionHeading from '@/components/storefront/SectionHeading.svelte';
     import TrustStrip from '@/components/storefront/TrustStrip.svelte';
@@ -26,7 +25,14 @@
     let {
         banners = [],
         featuredProducts: rawFeatured = [],
-    }: { banners?: Banner[]; featuredProducts?: RawProductCard[] } = $props();
+        newProducts: rawNew = [],
+        saleProducts: rawSale = [],
+    }: {
+        banners?: Banner[];
+        featuredProducts?: RawProductCard[];
+        newProducts?: RawProductCard[];
+        saleProducts?: RawProductCard[];
+    } = $props();
 
     // With no banner set up in the CMS, the carousel shows one image-less
     // slide, so the hero keeps the same layout on every device.
@@ -46,6 +52,26 @@
 
     // Rendered server-side so the product links are in the HTML.
     const featuredProducts = $derived(rawFeatured.map(mapProductCard));
+
+    // Picked with the "New product" / "On sale" flags on each product.
+    const offerHalves = $derived([
+        {
+            key: 'new',
+            eyebrow: 'Just in',
+            title: 'New Arrivals',
+            empty: 'New products coming soon.',
+            href: catalogue.url({ query: { new: '1' } }),
+            items: rawNew.map(mapProductCard),
+        },
+        {
+            key: 'sale',
+            eyebrow: 'Limited offers',
+            title: 'On Sale',
+            empty: 'No offers right now — check back soon.',
+            href: catalogue.url({ query: { sale: '1' } }),
+            items: rawSale.map(mapProductCard),
+        },
+    ]);
 
     const reasons = [
         {
@@ -129,37 +155,36 @@
     </div>
 </section>
 
-<section class="editorial-banner sf-own-motion" {@attach revealOnView}>
-    <img
-        src={hero}
-        width={1920}
-        height={1024}
-        loading="lazy"
-        alt="Modern dental equipment in a bright, carefully designed clinical space"
-    />
-    <div class="container-wide py-16 lg:py-[70px]">
-        <div
-            class="eb-eyebrow mb-5 flex items-center gap-2 text-[9px] tracking-[1.7px] uppercase opacity-70"
-        >
-            <Plus class="size-3" />A practice with possibility
-        </div>
-        <h2>
-            <span class="eb-line"><span>Equipping the Future</span></span>
-            <span class="eb-line"><span>of Dentistry.</span></span>
-        </h2>
-        <p class="eb-copy mt-5 text-xs">
-            From essential instruments to advanced clinical technology, discover
-            equipment suited to your practice.
-        </p>
-        <Link
-            href={catalogue.url()}
-            class={buttonClass({
-                class: 'eb-cta mt-7 h-11 bg-background px-6 text-xs text-foreground shadow-none hover:bg-accent',
-            })}
-        >
-            Explore Our Catalogue
-            <ArrowUpRight class="ml-3" />
-        </Link>
+<section class="container-wide section-space">
+    <div class="grid gap-12 lg:grid-cols-2 lg:gap-10">
+        {#each offerHalves as half (half.key)}
+            <div class="min-w-0">
+                <SectionHeading
+                    eyebrow={half.eyebrow}
+                    title={half.title}
+                    href={half.items.length > 0 ? half.href : undefined}
+                    label="View all"
+                />
+                {#if half.items.length > 0}
+                    <div class="sf-stagger grid grid-cols-2 gap-4 lg:gap-6">
+                        {#each half.items as p (p.id)}
+                            <ProductCard product={p} />
+                        {/each}
+                    </div>
+                    <Link
+                        href={half.href}
+                        class="mt-7 flex items-center justify-center gap-2 text-xs text-primary sm:hidden"
+                    >
+                        View all
+                        <ArrowUpRight class="size-4" />
+                    </Link>
+                {:else}
+                    <div class="empty-state">
+                        <p class="text-xs text-muted-foreground">{half.empty}</p>
+                    </div>
+                {/if}
+            </div>
+        {/each}
     </div>
 </section>
 

@@ -76,6 +76,8 @@
         full_description: string | null;
         status: string;
         is_featured: boolean;
+        is_new: boolean;
+        is_on_sale: boolean;
         show_price: boolean;
         show_stock: boolean;
         regular_price: string | null;
@@ -335,7 +337,15 @@
             {:else if column.key === 'sku'}
                 <span class="font-mono text-xs">{product.sku}</span>
             {:else if column.key === 'status'}
-                <Badge variant="outline" class="capitalize">{product.status}</Badge>
+                <div class="flex flex-wrap gap-1">
+                    <Badge variant="outline" class="capitalize">{product.status}</Badge>
+                    {#if product.is_new}
+                        <Badge variant="secondary">New</Badge>
+                    {/if}
+                    {#if product.is_on_sale}
+                        <Badge variant="secondary">Sale</Badge>
+                    {/if}
+                </div>
             {:else if column.key === 'price'}
                 {product.regular_price ?? 'Contact for price'}
             {:else if column.key === 'sale_price'}

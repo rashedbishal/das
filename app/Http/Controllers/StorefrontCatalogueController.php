@@ -160,6 +160,8 @@ class StorefrontCatalogueController extends Controller
             'subcategory' => $text('subcategory'),
             'brand' => $text('brand'),
             'stock_status' => $text('stockStatus'),
+            'new' => $text('new') === '1',
+            'on_sale' => $text('sale') === '1',
             'min_price' => $minPrice > 0 ? $minPrice : null,
             'max_price' => $maxPrice > 0 ? $maxPrice : null,
             'sort' => self::SORTS[$text('sort') ?? 'featured'] ?? 'newest',

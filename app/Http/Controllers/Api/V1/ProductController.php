@@ -19,7 +19,7 @@ class ProductController extends Controller
     {
         $canSeePrices = $request->user()?->canSeePrices() === true;
         $filters = ProductService::withoutPriceFiltersForGuests($request->only([
-            'search', 'category', 'subcategory', 'brand', 'min_price', 'max_price', 'stock_status', 'sort', 'per_page',
+            'search', 'category', 'subcategory', 'brand', 'min_price', 'max_price', 'stock_status', 'new', 'on_sale', 'sort', 'per_page',
         ]), $canSeePrices);
         $products = $this->products->paginate($filters);
 
